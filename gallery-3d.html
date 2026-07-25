@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Gallery | Ezgi Creates</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sage-green: #87A878;
+            --muted-olive: #6B7C5C;
+            --warm-moss: #4A5E3A;
+            --deep-forest: #2D3B2A;
+            --font-heading: 'Cormorant Garamond', serif;
+            --font-body: 'Jost', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; overflow: hidden; font-family: var(--font-body); background: #F4F4F2; }
+
+        nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.2rem 2.5rem;
+            background-color: rgba(244, 244, 242, 0.9);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--sage-green);
+            z-index: 50;
+        }
+        nav .logo { font-family: var(--font-heading); font-style: italic; font-size: 1.6rem; color: #1a1614; }
+        nav .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+        nav a { color: #1a1614; text-decoration: none; font-size: 0.95rem; letter-spacing: 0.05em; }
+        nav a:hover { color: var(--warm-moss); }
+        nav button {
+            background: none; border: 1px solid var(--sage-green); border-radius: 6px;
+            padding: 0.3rem 0.8rem; font-family: var(--font-body); color: #1a1614; cursor: pointer;
+        }
+
+        #canvas-container { position: fixed; inset: 0; z-index: 1; }
+        canvas { display: block; }
+
+        #crosshair {
+            position: fixed; top: 50%; left: 50%; width: 6px; height: 6px;
+            margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,0.9);
+            box-shadow: 0 0 4px rgba(0,0,0,0.6);
+            z-index: 40; display: none; pointer-events: none;
+        }
+
+        #enter-overlay {
+            position: fixed; inset: 0; z-index: 60;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: radial-gradient(ellipse at center, #3a4a30 0%, #1c2417 100%);
+            color: #F4F0E6; text-align: center; padding: 2rem;
+        }
+        #enter-overlay h1 {
+            font-family: var(--font-heading); font-weight: 300; font-style: italic;
+            font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 1rem;
+        }
+        #enter-overlay p { max-width: 480px; opacity: 0.85; margin-bottom: 2rem; line-height: 1.6; }
+        #enter-btn {
+            padding: 1rem 2.5rem; background-color: var(--sage-green); color: #F4F0E6;
+            border: none; border-radius: 8px; font-family: var(--font-body); font-size: 1rem;
+            cursor: pointer; transition: background-color 0.3s ease;
+        }
+        #enter-btn:hover { background-color: var(--warm-moss); }
+
+        #info-panel {
+            position: fixed; bottom: 3rem; left: 50%; transform: translateX(-50%);
+            background: rgba(20, 22, 16, 0.75); backdrop-filter: blur(6px);
+            color: #F4F0E6; padding: 1rem 2rem; border-radius: 10px;
+            text-align: center; z-index: 40; opacity: 0; transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        #info-panel.visible { opacity: 1; }
+        #info-panel h2 { font-family: var(--font-heading); font-weight: 400; font-size: 1.6rem; font-style: italic; }
+        #info-panel .meta { font-size: 0.85rem; opacity: 0.8; margin-top: 0.3rem; letter-spacing: 0.05em; }
+
+        #mobile-gallery {
+            display: none;
+            position: fixed; inset: 0; overflow-y: auto; z-index: 2;
+            background: #F4F4F2; padding: 7rem 1.5rem 3rem;
+        }
+        #mobile-gallery .notice {
+            text-align: center; color: var(--muted-olive); font-size: 0.9rem;
+            max-width: 480px; margin: 0 auto 2rem; line-height: 1.6;
+        }
+        #mobile-gallery .grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem; max-width: 1100px; margin: 0 auto;
+        }
+        #mobile-gallery .card { text-align: center; }
+        #mobile-gallery .card img {
+            width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+            border-radius: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); background: #e8e6de;
+        }
+        #mobile-gallery .card h3 { font-family: var(--font-heading); font-weight: 400; font-style: italic; margin-top: 0.8rem; color: #1a1614; }
+        #mobile-gallery .card .meta { font-size: 0.85rem; color: var(--muted-olive); margin-top: 0.2rem; }
+
+        @media (max-width: 640px) {
+            nav { padding: 1rem 1.2rem; }
+            nav .logo { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">ezgi creates</div>
+        <div class="nav-right">
+            <a href="index.html" data-i18n="nav_back_home">Home</a>
+            <button type="button" data-lang-toggle>EN</button>
+        </div>
+    </nav>
+
+    <div id="canvas-container"></div>
+    <div id="crosshair"></div>
+    <div id="info-panel"></div>
+
+    <div id="enter-overlay">
+        <h1 data-i18n="gallery_3d_title">3D Sergi Salonu</h1>
+        <p data-i18n="enter_hint">Hareket etmek için WASD veya ok tuşları, etrafa bakmak için fareyi kullanın. Çıkmak için ESC.</p>
+        <button id="enter-btn" type="button" data-i18n="enter_gallery">Galeriye Gir</button>
+    </div>
+
+    <div id="mobile-gallery">
+        <p class="notice" data-i18n="mobile_notice">3D galeri deneyimi masaüstü tarayıcılarda daha iyi çalışır. Aşağıda eserleri inceleyebilirsiniz.</p>
+        <div class="grid" id="mobile-grid"></div>
+    </div>
+
+    <script src="js/artworks.js"></script>
+    <script src="js/i18n.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module">
+        const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900;
+
+        if (isMobile) {
+            document.getElementById('enter-overlay').style.display = 'none';
+            document.getElementById('canvas-container').style.display = 'none';
+            const mobileGallery = document.getElementById('mobile-gallery');
+            mobileGallery.style.display = 'block';
+            const grid = document.getElementById('mobile-grid');
+            window.ARTWORKS.forEach((art) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="images/artworks/${art.file}" alt="${art.title}" loading="lazy">
+                    <h3>${art.title}</h3>
+                    <div class="meta">${art.size} — ${art.medium}</div>
+                `;
+                grid.appendChild(card);
+            });
+        } else {
+            const THREE = await import('three');
+            const { PointerLockControls } = await import('three/addons/controls/PointerLockControls.js');
+
+            const container = document.getElementById('canvas-container');
+            const enterOverlay = document.getElementById('enter-overlay');
+            const enterBtn = document.getElementById('enter-btn');
+            const crosshair = document.getElementById('crosshair');
+            const infoPanel = document.getElementById('info-panel');
+
+            const ROOM_WIDTH = 24;
+            const ROOM_DEPTH = 18;
+            const ROOM_HEIGHT = 6;
+            const WALL_MARGIN = 0.4;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf4f4f2);
+            scene.fog = new THREE.Fog(0xf4f4f2, 12, 26);
+
+            const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 1.6, ROOM_DEPTH / 2 - 3);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+            const hemi = new THREE.HemisphereLight(0xffffff, 0xe8e6df, 0.6);
+            scene.add(hemi);
+
+            // Floor
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0xe9e8e3, roughness: 0.9 });
+            const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_WIDTH, ROOM_DEPTH), floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            // Ceiling
+            const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_WIDTH, ROOM_DEPTH), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }));
+            ceiling.rotation.x = Math.PI / 2;
+            ceiling.position.y = ROOM_HEIGHT;
+            scene.add(ceiling);
+
+            // Walls
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0xfbfbf9, roughness: 0.95 });
+            function addWall(w, h, x, y, z, rotY) {
+                const wall = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat);
+                wall.position.set(x, y, z);
+                wall.rotation.y = rotY;
+                wall.receiveShadow = true;
+                scene.add(wall);
+            }
+            addWall(ROOM_WIDTH, ROOM_HEIGHT, 0, ROOM_HEIGHT / 2, -ROOM_DEPTH / 2, 0); // back
+            addWall(ROOM_WIDTH, ROOM_HEIGHT, 0, ROOM_HEIGHT / 2, ROOM_DEPTH / 2, Math.PI); // front
+            addWall(ROOM_DEPTH, ROOM_HEIGHT, -ROOM_WIDTH / 2, ROOM_HEIGHT / 2, 0, Math.PI / 2); // left
+            addWall(ROOM_DEPTH, ROOM_HEIGHT, ROOM_WIDTH / 2, ROOM_HEIGHT / 2, 0, -Math.PI / 2); // right
+
+            // Artwork placement: back wall (3), left wall (3), right wall (3)
+            const artworks = window.ARTWORKS;
+            const placements = [];
+            const backXs = [-ROOM_WIDTH / 4, 0, ROOM_WIDTH / 4];
+            backXs.forEach((x) => placements.push({ wall: 'back', x, z: -ROOM_DEPTH / 2 + 0.03, rotY: 0 }));
+            const sideZs = [-ROOM_DEPTH / 4, 0, ROOM_DEPTH / 4];
+            sideZs.forEach((z) => placements.push({ wall: 'left', x: -ROOM_WIDTH / 2 + 0.03, z, rotY: Math.PI / 2 }));
+            sideZs.forEach((z) => placements.push({ wall: 'right', x: ROOM_WIDTH / 2 - 0.03, z, rotY: -Math.PI / 2 }));
+
+            const paintingMeshes = [];
+            const textureLoader = new THREE.TextureLoader();
+            const raycaster = new THREE.Raycaster();
+
+            function parseSizeToUnits(sizeStr) {
+                const match = sizeStr.match(/(\d+)\s*×\s*(\d+)/);
+                if (!match) return { w: 2, h: 2 };
+                const cmW = parseInt(match[1], 10);
+                const cmH = parseInt(match[2], 10);
+                const scale = 1 / 30;
+                return {
+                    w: THREE.MathUtils.clamp(cmW * scale, 0.8, 3.2),
+                    h: THREE.MathUtils.clamp(cmH * scale, 0.8, 3.2)
+                };
+            }
+
+            artworks.forEach((art, i) => {
+                const placement = placements[i];
+                if (!placement) return;
+                const { w, h } = parseSizeToUnits(art.size);
+                const frameW = w + 0.18;
+                const frameH = h + 0.18;
+
+                const group = new THREE.Group();
+
+                const frame = new THREE.Mesh(
+                    new THREE.BoxGeometry(frameW, frameH, 0.06),
+                    new THREE.MeshStandardMaterial({ color: 0x2d2a24, roughness: 0.6 })
+                );
+                frame.castShadow = true;
+                group.add(frame);
+
+                const placeholderColor = 0xd8d4c8;
+                const canvasMat = new THREE.MeshStandardMaterial({ color: placeholderColor, roughness: 0.85 });
+                const canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), canvasMat);
+                canvasMesh.position.z = 0.035;
+                canvasMesh.userData.art = art;
+                group.add(canvasMesh);
+
+                textureLoader.load(
+                    `images/artworks/${art.file}`,
+                    (tex) => { canvasMat.map = tex; canvasMat.color.set(0xffffff); canvasMat.needsUpdate = true; },
+                    undefined,
+                    () => { /* keep placeholder color if image not found yet */ }
+                );
+
+                group.position.set(placement.x, ROOM_HEIGHT / 2, placement.z);
+                group.rotation.y = placement.rotY;
+                scene.add(group);
+                paintingMeshes.push(canvasMesh);
+
+                // Spotlight for each painting
+                const spot = new THREE.SpotLight(0xfff6e8, 1.1, 8, Math.PI / 6, 0.5, 1.2);
+                spot.position.set(placement.x + Math.sin(placement.rotY) * 1.6, ROOM_HEIGHT - 0.4, placement.z + Math.cos(placement.rotY) * 1.6);
+                spot.target = group;
+                scene.add(spot);
+                scene.add(spot.target);
+            });
+
+            // Controls
+            const controls = new PointerLockControls(camera, document.body);
+            scene.add(controls.getObject());
+
+            enterBtn.addEventListener('click', () => controls.lock());
+            controls.addEventListener('lock', () => {
+                enterOverlay.style.display = 'none';
+                crosshair.style.display = 'block';
+            });
+            controls.addEventListener('unlock', () => {
+                enterOverlay.style.display = 'flex';
+                crosshair.style.display = 'none';
+                infoPanel.classList.remove('visible');
+            });
+
+            const move = { forward: false, back: false, left: false, right: false };
+            const velocity = new THREE.Vector3();
+            const direction = new THREE.Vector3();
+
+            document.addEventListener('keydown', (e) => {
+                switch (e.code) {
+                    case 'KeyW': case 'ArrowUp': move.forward = true; break;
+                    case 'KeyS': case 'ArrowDown': move.back = true; break;
+                    case 'KeyA': case 'ArrowLeft': move.left = true; break;
+                    case 'KeyD': case 'ArrowRight': move.right = true; break;
+                }
+            });
+            document.addEventListener('keyup', (e) => {
+                switch (e.code) {
+                    case 'KeyW': case 'ArrowUp': move.forward = false; break;
+                    case 'KeyS': case 'ArrowDown': move.back = false; break;
+                    case 'KeyA': case 'ArrowLeft': move.left = false; break;
+                    case 'KeyD': case 'ArrowRight': move.right = false; break;
+                }
+            });
+
+            function updateInfoPanel() {
+                if (!controls.isLocked) return;
+                raycaster.set(camera.getWorldPosition(new THREE.Vector3()), camera.getWorldDirection(new THREE.Vector3()));
+                const hits = raycaster.intersectObjects(paintingMeshes);
+                if (hits.length > 0 && hits[0].distance < 5) {
+                    const art = hits[0].object.userData.art;
+                    infoPanel.innerHTML = `<h2>${art.title}</h2><div class="meta">${window.i18n.t('size_label')}: ${art.size} · ${window.i18n.t('medium_label')}: ${art.medium}</div>`;
+                    infoPanel.classList.add('visible');
+                } else {
+                    infoPanel.classList.remove('visible');
+                }
+            }
+
+            const clock = new THREE.Clock();
+            const halfW = ROOM_WIDTH / 2 - WALL_MARGIN;
+            const halfD = ROOM_DEPTH / 2 - WALL_MARGIN;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const delta = Math.min(clock.getDelta(), 0.1);
+
+                if (controls.isLocked) {
+                    velocity.x -= velocity.x * 8 * delta;
+                    velocity.z -= velocity.z * 8 * delta;
+
+                    direction.z = Number(move.forward) - Number(move.back);
+                    direction.x = Number(move.right) - Number(move.left);
+                    direction.normalize();
+
+                    const speed = 20;
+                    if (move.forward || move.back) velocity.z -= direction.z * speed * delta;
+                    if (move.left || move.right) velocity.x -= direction.x * speed * delta;
+
+                    controls.moveRight(-velocity.x * delta);
+                    controls.moveForward(-velocity.z * delta);
+
+                    const obj = controls.getObject();
+                    obj.position.x = THREE.MathUtils.clamp(obj.position.x, -halfW, halfW);
+                    obj.position.z = THREE.MathUtils.clamp(obj.position.z, -halfD, halfD);
+                    obj.position.y = 1.6;
+
+                    updateInfoPanel();
+                }
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            document.addEventListener('langchange', updateInfoPanel);
+        }
+    </script>
+</body>
+</html>

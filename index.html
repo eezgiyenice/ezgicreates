@@ -886,15 +886,17 @@
     <nav>
         <div class="logo">ezgi creates</div>
         <ul class="nav-links">
-            <li><a href="#gallery">Gallery</a></li>
-            <li><a href="#about">About</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><a href="#gallery" data-i18n="nav_gallery">Gallery</a></li>
+            <li><a href="#about" data-i18n="nav_about">About</a></li>
+            <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
+            <li><a href="gallery-3d.html" data-i18n="nav_3d_gallery">3D Gallery</a></li>
         </ul>
+        <button type="button" data-lang-toggle style="background:none;border:1px solid var(--sage-green);border-radius:6px;padding:0.3rem 0.8rem;font-family:var(--font-body);color:#1a1614;cursor:pointer;flex-shrink:0;">EN</button>
     </nav>
 
     <section class="hero">
-        <h2 style="font-family: var(--font-heading); font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 300; font-style: italic; color: var(--creamy-off-white); margin-bottom: 1.5rem; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">Ezgi'nin Resim Sergisi</h2>
-        <p style="font-family: var(--font-heading); font-size: clamp(1.1rem, 2vw, 1.5rem); font-style: italic; color: var(--pastel-mint); letter-spacing: 0.12em; opacity: 0.85; text-shadow: 0 1px 6px rgba(0,0,0,0.4); margin-bottom: 2rem;">Hoş Geldiniz</p>
+        <h2 data-i18n="hero_title" style="font-family: var(--font-heading); font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 300; font-style: italic; color: var(--creamy-off-white); margin-bottom: 1.5rem; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">Ezgi'nin Resim Sergisi</h2>
+        <p data-i18n="hero_subtitle" style="font-family: var(--font-heading); font-size: clamp(1.1rem, 2vw, 1.5rem); font-style: italic; color: var(--pastel-mint); letter-spacing: 0.12em; opacity: 0.85; text-shadow: 0 1px 6px rgba(0,0,0,0.4); margin-bottom: 2rem;">Hoş Geldiniz</p>
     </section>
 
     <section id="gallery" class="gallery-section">
@@ -999,7 +1001,7 @@
                 </div>
             </div>
             <div class="about-right">
-                <h2 style="font-family: var(--font-heading); font-size: 3rem; font-weight: 300; margin-bottom: 1rem; color: var(--creamy-off-white); text-shadow: 0 2px 5px rgba(0,0,0,0.5);">Ben kimim?</h2>
+                <h2 data-i18n="about_title" style="font-family: var(--font-heading); font-size: 3rem; font-weight: 300; margin-bottom: 1rem; color: var(--creamy-off-white); text-shadow: 0 2px 5px rgba(0,0,0,0.5);">Ben kimim?</h2>
                 <p class="about-bio" style="line-height: 2; font-size: 1.05rem; color: var(--warm-linen); text-shadow: 0 1px 3px rgba(0,0,0,0.5);">"Ben Ezgi Yenice, Bilgisayar Mühendisliği ikinci sınıf öğrencisiyim. Çocukluğumdan beridir sanata çok düşkün biriydim. Eğitim hayatımın yoğunluğu nedeniyle zaman zaman tutkum olan resimden uzaklaşmak durumunda kaldım. Bu projeyi, hem sanatsal üretimimi sürdürmek hem de teknik becerilerimi geliştirerek mesleki gelişimime katkı sağlamak amacıyla hayata geçirdim. Böylece web sitemi güncel tutma motivasyonuyla resim yapma isteği kazanırken, tasarım ve yazılım süreçlerinde de kendimi teknik yönden geliştirmiş olacağım."</p>
                 <div class="signature">Ezgi Yenice</div>
 
@@ -1009,15 +1011,15 @@
 
     <section class="contact-section">
         <div class="contact-container">
-            <h2>İletişim</h2>
+            <h2 data-i18n="contact_title">İletişim</h2>
             <div class="contact-info" style="margin-bottom: 2rem; font-family: var(--font-body); font-size: 1.1rem; color: var(--warm-linen);">
-                <p><strong>Name:</strong> Ezgi Yenice</p>
-                <p><strong>Email:</strong> yeniceezgi51@gmail.com</p>
+                <p><strong data-i18n="contact_name_label">İsim:</strong> Ezgi Yenice</p>
+                <p><strong data-i18n="contact_email_label">E-posta:</strong> yeniceezgi51@gmail.com</p>
             </div>
             <form action="mailto:yeniceezgi51@gmail.com" method="post" enctype="text/plain" class="contact-form">
-                <input type="text" name="Name" placeholder="Adınız" required>
-                <textarea name="Message" placeholder="Mesajınız..." rows="5" required></textarea>
-                <button type="submit">Gönder</button>
+                <input type="text" name="Name" data-i18n="form_name_placeholder" data-i18n-placeholder placeholder="Adınız" required>
+                <textarea name="Message" data-i18n="form_message_placeholder" data-i18n-placeholder placeholder="Mesajınız..." rows="5" required></textarea>
+                <button type="submit" data-i18n="form_submit">Gönder</button>
             </form>
         </div>
     </section>
@@ -1029,7 +1031,7 @@
             <a href="#">Behance</a>
             <span style="font-size: 1rem; letter-spacing: 0.15em; font-variant: small-caps; color: var(--sage-green);">yeniceezgi51@gmail.com</span>
         </div>
-        <div class="copyright">
+        <div class="copyright" data-i18n="footer_copyright">
             &copy; 2026 Ezgi Yenice. All rights reserved.
         </div>
     </footer>
@@ -1178,5 +1180,6 @@
             observer.observe(card);
         });
     </script>
+    <script src="js/i18n.js" defer></script>
 </body>
 </html>
